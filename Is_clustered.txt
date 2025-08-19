@@ -1,0 +1,40 @@
+If(serverproperty('IsClustered'))=1
+Begin
+SELECT @@servername as DatabaseServer,NodeName,
+case when serverproperty('instancename') is null then 'Default Instance - MSSQLSERVER' Else serverproperty('instancename') End as InstanceName,
+Case when serverproperty('Computernamephysicalnetbios')=NodeName then 'Active' else 'Passive' End as NodeStatus
+FROM sys.dm_os_cluster_nodes
+order by Case when serverproperty('Computernamephysicalnetbios')=NodeName then 'Active' else 'Passive' End
+End
+Else
+Begin
+Select 'This is database Server is not clustered.'
+End
+
+
+
+
+
+
+Hi All,
+
+As confirmed on yesterday bridge call for SQL Server database 
+
+Always on Availability Group (Database level failover group) need to configure
+
+- 
+To achieve HA DR at both Datacenter sides Always on implementation requested in 4 nodes for main Databases
+(2 Alpha node & 2 Bravo node)
+All 4 node's are part of one geo cluster 
+Each node has its own local storage with same size & same name
+File Share Witness connected to Primary & Secondary Server with Read-Write Permission to SQL Service Account & Windows Cluster Name
+
+
+To implement
+
+- 
+
+For main DB server they requested 4 node at HA & DR level
+
+
+

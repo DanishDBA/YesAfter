@@ -1,0 +1,22 @@
+
+@echo off
+
+rem Set Variables
+::Set SQLCMD=sqlcmd.exe
+Set SQL_SCRIPT=F:\Danish\test.sql
+Set OUTPUT_DIR=F:\Danish\RPT_files
+Set log=F:\Danish\RPT_files\log.txt
+
+
+Rem Clear previous logs
+::echo. > "%log%"
+Rem sql command to generate rpt files
+SQLCMD -S 10.250.177.49,1474 -d BR_SDB -E -i %SQL_SCRIPT% -o %OUTPUT_DIR%\test.rpt -s"|" -W  
+if errorlevel 1 (
+echo test.rpt Task scheduler failed: %date% %time%>>%log%
+echo See the output file for error>>%log%
+exit /b 1
+)
+
+echo test.rpt task scheduler completion time: %date% %time%>>%log%  
+exit /b 0

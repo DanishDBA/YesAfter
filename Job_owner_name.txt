@@ -1,0 +1,7 @@
+SELECT 'EXEC sp_delete_job @job_name = '+J.NAME+Char(10)+'go'
+--J.NAME AS JobName
+--    ,L.NAME AS OwnerName'
+FROM msdb..sysjobs J
+LEFT JOIN master.sys.syslogins L 
+ON J.owner_sid = L.sid
+Where L.NAME = 'LicenseManagerUser'

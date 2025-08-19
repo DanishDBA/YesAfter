@@ -1,0 +1,114 @@
+  
+  SELECT  @@SERVERNAME as [Server Name],
+CASE 
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '8%' THEN 'SQL2000'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '9%' THEN 'SQL2005'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '10.0%' THEN 'SQL2008'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '10.5%' THEN 'SQL2008 R2'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '11%' THEN 'SQL2012'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '12%' THEN 'SQL2014'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '13%' THEN 'SQL2016'     
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '14%' THEN 'SQL2017' 
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '15%' THEN 'SQL2019' 
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '16%' THEN 'SQL2022' 
+     ELSE 'unknown'
+  END AS MajorSQLVersion,
+  SERVERPROPERTY('ProductLevel') AS [SP\CU],
+  SERVERPROPERTY(N'Edition') AS Edition,
+  SERVERPROPERTY('ProductVersion') AS ProductVersion,
+  CASE 
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY('IsClustered')) like '1' THEN 'Yes'
+	 ELSE 'No'
+   END AS [IS_Clustered],cpu_count AS [Logical CPU Count],  
+             cpu_count/hyperthread_ratio AS [Sockets],  hyperthread_ratio AS [Cores Per Socket], [Physical_memory_kb]/1024 as [Physical_memory_MB],
+    CASE
+       -- Developer Edition,Express Edition,Express Edition with Advanced Services = 0 licenses
+       WHEN ((UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like N'%EXPRESS%') OR (UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like '%DEVELOPER%'))
+            THEN 0 
+       -- less then 4 cores = 2 licenses for Standard and Enterprise Edition
+       WHEN ((cpu_count/2)<4) 
+            THEN 2 
+       -- Limited to 4 sockets & 24 cores for Standard Edition 
+       WHEN ((cpu_count/hyperthread_ratio)> 4) AND UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like N'%STANDARD%'  AND 4*(hyperthread_ratio/2) <= 24
+            THEN (4*(hyperthread_ratio))/2  
+       WHEN ((cpu_count/hyperthread_ratio)<= 4) AND UPPER( Cast(SERVERPROPERTY(N'Edition') as sysname)) like N'%STANDARD%'  AND 4*(hyperthread_ratio/2) > 24
+            THEN 24/2 
+       -- Limited to 4 sockets & 16 cores for Web Edition 
+       WHEN ((cpu_count/hyperthread_ratio)> 4) AND UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like '%WEB%'  AND 4*(hyperthread_ratio/2) <= 16
+            THEN (4*(hyperthread_ratio))/2  
+       WHEN ((cpu_count/hyperthread_ratio)<= 4) AND UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like '%WEB%'  AND 4*(hyperthread_ratio/2) > 16
+            THEN 16/2 
+       --Logical cores for Enterprise (unlimited)
+       ELSE cpu_count/2   
+     END as [Number of licenses]
+FROM [sys].[dm_os_sys_info]
+
+
+
+
+----New updated query to find the VM & other info
+
+
+  
+ SELECT SERVERPROPERTY('ServerName') As [ServerName],
+ --SERVERPROPERTY('InstanceName') As [Instance],--Returns NULL if the instance name is the default instance, if the input isn't valid, or error.
+ SERVERPROPERTY('ComputerNamePhysicalNetbios') As [ComputerNamePhysicalNetbiosName],
+--@@SERVERNAME as [Server Name],
+CASE 
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '8%' THEN 'SQL2000'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '9%' THEN 'SQL2005'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '10.0%' THEN 'SQL2008'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '10.5%' THEN 'SQL2008 R2'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '11%' THEN 'SQL2012'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '12%' THEN 'SQL2014'
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '13%' THEN 'SQL2016'     
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '14%' THEN 'SQL2017' 
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '15%' THEN 'SQL2019' 
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY ('productversion')) like '16%' THEN 'SQL2022' 
+     ELSE 'unknown'
+  END AS MajorSQLVersion,
+  SERVERPROPERTY('ProductLevel') AS [SP\CU],
+  SERVERPROPERTY(N'Edition') AS Edition,
+  SERVERPROPERTY('ProductVersion') AS ProductVersion,
+  CASE 
+     WHEN CONVERT(VARCHAR(128), SERVERPROPERTY('IsClustered')) like '1' THEN 'Yes'
+	 ELSE 'No'
+   END AS [IS_Clustered],cpu_count AS [Logical CPU Count],  
+             cpu_count/hyperthread_ratio AS [Sockets],  hyperthread_ratio AS [Cores Per Socket], [Physical_memory_kb]/1024 as [Physical_memory_MB],
+    CASE
+       -- Developer Edition,Express Edition,Express Edition with Advanced Services = 0 licenses
+       WHEN ((UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like N'%EXPRESS%') OR (UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like '%DEVELOPER%'))
+            THEN 0 
+       -- less then 4 cores = 2 licenses for Standard and Enterprise Edition
+       WHEN ((cpu_count/2)<4) 
+            THEN 2 
+       -- Limited to 4 sockets & 24 cores for Standard Edition 
+       WHEN ((cpu_count/hyperthread_ratio)> 4) AND UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like N'%STANDARD%'  AND 4*(hyperthread_ratio/2) <= 24
+            THEN (4*(hyperthread_ratio))/2  
+       WHEN ((cpu_count/hyperthread_ratio)<= 4) AND UPPER( Cast(SERVERPROPERTY(N'Edition') as sysname)) like N'%STANDARD%'  AND 4*(hyperthread_ratio/2) > 24
+            THEN 24/2 
+       -- Limited to 4 sockets & 16 cores for Web Edition 
+       WHEN ((cpu_count/hyperthread_ratio)> 4) AND UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like '%WEB%'  AND 4*(hyperthread_ratio/2) <= 16
+            THEN (4*(hyperthread_ratio))/2  
+       WHEN ((cpu_count/hyperthread_ratio)<= 4) AND UPPER(Cast(SERVERPROPERTY(N'Edition') as sysname)) like '%WEB%'  AND 4*(hyperthread_ratio/2) > 16
+            THEN 16/2 
+       --Logical cores for Enterprise (unlimited)
+       ELSE cpu_count/2   
+     END as [Number of licenses],
+	 case when charindex('Hypervisor',@@version)>0 OR
+	   charindex('VM',@@version)>0 Then 'VM'
+	 else 'PHYSICAL'
+	 End as [VM_Physical],
+	 Case SERVERPROPERTY('IsIntegratedSecurityOnly') when 1 Then 'Windows Authentication'
+	 when 0 Then 'Mixed Mode Authentication' End as 'Security Mode'
+FROM [sys].[dm_os_sys_info]
+
+
+
+Select CONVERT(VARCHAR(128), SERVERPROPERTY ('ProductLevel')) + ' - ' +CONVERT(VARCHAR(128), SERVERPROPERTY ('ProductBuildType'))
+ + ' - ' +CONVERT(VARCHAR(128), SERVERPROPERTY ('ProductUpdateLevel'))
++ '  ' +CONVERT(VARCHAR(128), SERVERPROPERTY ('ProductUpdateReference'))
+
+
+
+

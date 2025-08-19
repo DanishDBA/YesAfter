@@ -1,0 +1,12 @@
+$files = Get-ChildItem 'H:\Backup\*.sql' 
+foreach ($file in $files) {
+& "sqlcmd" -S "YBALW1V351DS05,1474" -d "Inventory" -U "sqladmin" -P "Admin@sql" -i $file.FullName
+try {
+Write-Output "$file executed successfully."
+}
+catch {
+Write-Output "Error executing $file : $_"
+}
+
+}
+

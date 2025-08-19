@@ -1,0 +1,2 @@
+Select+'Backup database '+'['+name+']'+' to disk = '+'E:\Backup_04072025\'+name+'.bak with compression,stats=1'
+from sys.databases 

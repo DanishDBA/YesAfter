@@ -1,0 +1,131 @@
+﻿--SQL Script can be used to find out all the jobs which are failed yesterday
+
+
+--Select * from sysjobhistory
+--Select * from sysjobs
+
+SELECT e.message
+    ,j.NAME
+FROM sysjobhistory e
+INNER JOIN sysjobs J ON e.Job_id = j.job_id
+WHERE J.NAME LIKE '%backup%'
+    AND e.run_date = '20150328'
+
+
+SELECT DISTINCT
+CAST(CONVERT(datetime,CAST(run_date AS char(8)),101) AS char(11)) AS 'Failure Date',
+SUBSTRING(T2.name,1,40) AS 'Job Name',
+T1.step_id AS 'Step_id',
+T1.step_name  AS 'Step Name',
+LEFT(T1.[message],500) AS 'Error Message'
+FROM msdb..sysjobhistory T1
+JOIN msdb..sysjobs  T2
+ON T1.job_id = T2.job_id
+WHERE  T1.run_status NOT IN (1,4)
+AND T1.step_id != 0
+AND run_date >= CONVERT(char(8), (select dateadd (day,(-1), getdate())), 112)
+
+
+
+SELECT DISTINCT T1.server AS [Server Name],
+T1.step_id AS [Step_id],
+T1.step_name AS [Step Name],
+SUBSTRING(T2.name,1,140) AS [SQL Job Name],
+msdb.dbo.agent_datetime(run_date, run_time) as 'RunDateTime',
+CAST(CONVERT(DATETIME,CAST(run_date AS CHAR(8)),101) AS CHAR(11)) AS [Failure Date],
+msdb.dbo.agent_datetime(T1.run_date, T1.run_time) AS 'RunDateTime',
+T1.run_duration StepDuration,
+CASE T1.run_status
+WHEN 0 THEN 'Failed'
+WHEN 1 THEN 'Succeeded'
+WHEN 2 THEN 'Retry'
+WHEN 3 THEN 'Cancelled'
+WHEN 4 THEN 'In Progress'
+END AS ExecutionStatus,
+T1.message AS [Error Message]
+FROM
+msdb..sysjobhistory T1 INNER JOIN msdb..sysjobs T2 ON T1.job_id = T2.job_id
+WHERE SUBSTRING(T2.name,1,140) = 'Nice AS Daily Process HCR' and
+T1.run_status NOT IN (1, 4)
+AND T1.step_id != 0
+--AND run_date >= CONVERT(CHAR(8), (SELECT DATEADD (DAY,(-1), GETDATE())), 112)
+
+
+
+
+--query to check job history if run_status =1 then job is successful & if 0 then it is failed
+
+SELECT jobs.name AS 'JobName',
+msdb.dbo.agent_datetime(run_date, run_time) AS 'Run Date Time',
+history.run_duration AS 'Duration in Second',history.run_status,*
+FROM msdb.dbo.sysjobs jobs
+INNER JOIN msdb.dbo.sysjobhistory history
+ON jobs.job_id = history.job_id
+WHERE jobs.name = 'MINACS_ODS_DAILY' 
+
+--query to check job configuration and details 
+
+
+
+SELECT
+    [sJOB].[job_id] AS [JobID]
+    , [sJOB].[name] AS [JobName]
+    , [sJSTP].[step_uid] AS [StepID]
+    , [sJSTP].[step_id] AS [StepNo]
+    , [sJSTP].[step_name] AS [StepName]
+    , CASE [sJSTP].[subsystem]
+        WHEN 'ActiveScripting' THEN 'ActiveX Script'
+        WHEN 'CmdExec' THEN 'Operating system (CmdExec)'
+        WHEN 'PowerShell' THEN 'PowerShell'
+        WHEN 'Distribution' THEN 'Replication Distributor'
+        WHEN 'Merge' THEN 'Replication Merge'
+        WHEN 'QueueReader' THEN 'Replication Queue Reader'
+        WHEN 'Snapshot' THEN 'Replication Snapshot'
+        WHEN 'LogReader' THEN 'Replication Transaction-Log Reader'
+        WHEN 'ANALYSISCOMMAND' THEN 'SQL Server Analysis Services Command'
+        WHEN 'ANALYSISQUERY' THEN 'SQL Server Analysis Services Query'
+        WHEN 'SSIS' THEN 'SQL Server Integration Services Package'
+        WHEN 'TSQL' THEN 'Transact-SQL script (T-SQL)'
+        ELSE sJSTP.subsystem
+      END AS [StepType]
+    , [sPROX].[name] AS [RunAs]
+    , [sJSTP].[database_name] AS [Database]
+    , [sJSTP].[command] AS [ExecutableCommand]
+    , CASE [sJSTP].[on_success_action]
+        WHEN 1 THEN 'Quit the job reporting success'
+        WHEN 2 THEN 'Quit the job reporting failure'
+        WHEN 3 THEN 'Go to the next step'
+        WHEN 4 THEN 'Go to Step: ' 
+                    + QUOTENAME(CAST([sJSTP].[on_success_step_id] AS VARCHAR(3))) 
+                    + ' ' 
+                    + [sOSSTP].[step_name]
+      END AS [OnSuccessAction]
+    , [sJSTP].[retry_attempts] AS [RetryAttempts]
+    , [sJSTP].[retry_interval] AS [RetryInterval (Minutes)]
+    , CASE [sJSTP].[on_fail_action]
+        WHEN 1 THEN 'Quit the job reporting success'
+        WHEN 2 THEN 'Quit the job reporting failure'
+        WHEN 3 THEN 'Go to the next step'
+        WHEN 4 THEN 'Go to Step: ' 
+                    + QUOTENAME(CAST([sJSTP].[on_fail_step_id] AS VARCHAR(3))) 
+                    + ' ' 
+                    + [sOFSTP].[step_name]
+      END AS [OnFailureAction]
+FROM
+    [msdb].[dbo].[sysjobsteps] AS [sJSTP]
+    INNER JOIN [msdb].[dbo].[sysjobs] AS [sJOB]
+        ON [sJSTP].[job_id] = [sJOB].[job_id]
+    LEFT JOIN [msdb].[dbo].[sysjobsteps] AS [sOSSTP]
+        ON [sJSTP].[job_id] = [sOSSTP].[job_id]
+        AND [sJSTP].[on_success_step_id] = [sOSSTP].[step_id]
+    LEFT JOIN [msdb].[dbo].[sysjobsteps] AS [sOFSTP]
+        ON [sJSTP].[job_id] = [sOFSTP].[job_id]
+        AND [sJSTP].[on_fail_step_id] = [sOFSTP].[step_id]
+    LEFT JOIN [msdb].[dbo].[sysproxies] AS [sPROX]
+        ON [sJSTP].[proxy_id] = [sPROX].[proxy_id]
+		where  [sJOB].[name] = 'MINACS_ODS_DAILY'
+ORDER BY [StepNo]
+
+
+
+

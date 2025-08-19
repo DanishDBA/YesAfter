@@ -1,0 +1,24 @@
+
+
+Select s.database_name,m.physical_device_name,s.backup_set_id,
+Cast(cast(s.backup_size/1000000 AS INT) AS VARCHAR(14)) + ' ' + 'MB' as BKSize,
+Cast(Datediff(second, s.backup_start_date,s.backup_finish_date) As Varchar(4)) + ' '
+ + 'Seconds' TimeTaken,s.backup_start_date,
+ Cast(s.first_lsn aS Varchar(50)) As first_lsn,
+ Cast(s.last_lsn aS Varchar(50)) As last_lsn,
+ case s.type when 'D' Then 'Full'
+ when 'I' Then 'Differential'
+ when 'L' Then 'Transaction Log'
+ End as BackupType,
+ s.server_name,
+ s.recovery_model
+from msdb..backupset s inner join msdb..backupmediafamily m 
+on s.media_Set_id = m.media_set_id
+where  s.type = 'L' 
+--and  s.backup_start_date between '2024-10-25 00:00:00.000' and '2024-10-26 12:27:41.000'---Remove the line for all the databases 
+order by backup_start_date desc
+
+
+
+select 'Exec msdb.dbo.sp_update_job @job_name = '''+j.name+''',@enabled = 1;' As EnableJobscript
+from msdb.dbo.sysjobs j where j.enabled =1

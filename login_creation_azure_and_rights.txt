@@ -1,0 +1,42 @@
+
+
+
+conect to server 10.232.192.21
+connection string: ybazsipaas1c809sads01.database.windows.net
+Script #1 for creating the login
+
+/******* Run This code on the MASTER Database ******/
+
+-- Create login,
+
+CREATE LOGIN HDM
+WITH PASSWORD = ''
+GO
+
+
+-- Create user in master database (so the user can connect using ssms or ADS)
+CREATE USER HDM
+FOR LOGIN HDM
+WITH DEFAULT_SCHEMA = dbo
+GO
+Script #2 - For the user database you want to provide access:
+
+/******* Run This code on the Database you want to give the access ******/
+
+-- The user database where you want to give the access
+use [YESROBOT-PROD]
+go
+CREATE USER HDM
+FOR LOGIN HDM
+WITH DEFAULT_SCHEMA = dbo
+GO
+
+-- Add user to the database roles you want
+EXEC sp_addrolemember N'db_datareader', N'HDM'
+GO
+
+
+
+---pswd change command 
+
+ALTER LOGIN david WITH PASSWORD = 'NewPasswordGoesHere';

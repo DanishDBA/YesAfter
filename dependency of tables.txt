@@ -1,0 +1,43 @@
+Select * from sys.server_principals
+
+
+
+
+select * from sys.services  WHERE principal_id <> 1;
+
+-- Generate ALTER AUTHORIZATION statements for sys.services
+
+SELECT 'ALTER AUTHORIZATION ON SERVICE::[' + name + '] TO dbo;' AS Script FROM sys.services WHERE principal_id <> 1;
+ 
+ 
+
+
+SELECT * FROM sys.service_message_types where principal_id <> 1
+-- Generate ALTER AUTHORIZATION statements for sys.service_message_types
+
+SELECT 'ALTER AUTHORIZATION ON MESSAGE TYPE::[' + name + '] TO dbo;' AS Script FROM sys.service_message_types WHERE principal_id <> 1;
+ 
+ 
+
+
+SELECT * FROM sys.service_queues where principal_id <> 1
+-- Generate ALTER AUTHORIZATION statements for sys.service_queues
+
+SELECT 'ALTER AUTHORIZATION ON QUEUE::[' + name + '] TO dbo;' AS Script FROM sys.service_queues WHERE principal_id <> 1;
+ 
+ 
+
+
+SELECT * FROM sys.service_contracts where principal_id <> 1
+
+-- Generate ALTER AUTHORIZATION statements for sys.service_contracts
+SELECT 'ALTER AUTHORIZATION ON CONTRACT::[' + name + '] TO dbo;' AS Script FROM sys.service_contracts WHERE principal_id <> 1;
+ 
+
+
+ 
+SELECT 
+    'ALTER QUEUE [' + q.name + '] WITH ACTIVATION (EXECUTE AS ''dbo'');' AS UpdateCommand
+FROM sys.service_queues q
+LEFT JOIN sys.database_principals p ON q.execute_as_principal_id = p.principal_id
+WHERE p.name in ('BRNETPreprod');

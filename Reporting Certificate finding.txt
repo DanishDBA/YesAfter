@@ -1,0 +1,36 @@
+
+
+
+netsh http show urlacl
+netsh http delete urlacl url=https://www.mydomain1.org:443/ReportServer
+
+
+
+
+---------https://learn.microsoft.com/en-us/answers/questions/924375/ssrs-pbi-report-server-still-linked-to-old-certifi
+
+
+
+
+--First copy the application ID of the bindings with the command: netsh http show sslcert
+
+--Then, you can remove with the commands:
+
+netsh http delete sslcert ipport=0.0.0.0:443
+
+netsh http delete sslcert ipport=<ip address>:443
+
+--And bind the new certificate:
+
+netsh http add sslcert ipport=0.0.0.0:443 certhash=<thumbprint of the new certificate> appid={1d40ebc7-1983-4ac5-82aa-1e17a7ae9a0e}
+
+
+
+
+
+Keep these simple steps in mind when renewing a certificate.
+
+Do not delete the old certificate until AFTER the old certificate has been unbound.
+Delete the bindings from the Report Manager Configuration Manager for the "Web Portal URL" first. Delete the bindings from "Web Service URL" second.(Used CMD above commands)
+Add the new bindings to "Web Service URL" third. Add the new bindings to "Web Portal URL" fourth.
+

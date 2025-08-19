@@ -1,0 +1,128 @@
+https://ystatit.medium.com/azure-for-beginners-add-users-to-azure-sql-database-5f5a6748d617
+
+
+SELECT u.name AS UserName, u.type_desc AS UserType, r.name AS RoleName
+FROM sys.database_principals AS u 
+LEFT JOIN sys.database_role_members AS rm ON rm.member_principal_id = u.principal_id 
+LEFT JOIN sys.database_principals AS r ON r.principal_id = rm.role_principal_id 
+WHERE u.type NOT IN('R', 'G') 
+ORDER BY UserName desc, RoleName;
+
+https://www.sqlshack.com/database-level-roles-in-azure-sql-database/
+
+
+SELECT    roles.principal_id                            AS RolePrincipalID
+  ,    roles.name                                    AS RolePrincipalName
+  ,    database_role_members.member_principal_id    AS MemberPrincipalID
+  ,    members.name                                AS MemberPrincipalName
+FROM sys.database_role_members AS database_role_members  
+JOIN sys.database_principals AS roles  
+  ON database_role_members.role_principal_id = roles.principal_id  
+JOIN sys.database_principals AS members  
+  ON database_role_members.member_principal_id = members.principal_id;  
+GO
+
+Azure sql db orphan user
+
+
+https://www.c-sharpcorner.com/article/azure-sql-db-failover-group-orphaned-users/
+
+Azure SQL DB
+
+https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-geo-replication-link-status-azure-sql-database?view=azuresqldb-current
+
+--------------------------------Azure SQL DB SYNC Status--------------------------------------------------------------------------
+SELECT   
+     @@servername as [Primary server]  
+   , partner_server  as [Secondary Server]
+   ,partner_database
+   , last_replication  
+   , replication_lag_sec ,replication_state,last_commit
+FROM sys.dm_geo_replication_link_status;
+
+Select @@servername as [Primary server],count(*) as [Total_Tables_Count]  from sys.tables
+
+----------------------------------------------------Azure SQL DB FAILOVER & REMOVE SECONDARY FROM GEO REPLICATION--------------------------------------------------
+
+ybazsipaas1c542sads01.database.windows.net
+
+https://www.sqlshack.com/azure-sql-database-geo-replication/
+
+
+Check the edition options 
+SELECT Edition = DATABASEPROPERTYEX('db1', 'EDITION'),
+        ServiceObjective = DATABASEPROPERTYEX('db1', 'ServiceObjective'),
+        MaxSizeInBytes =  DATABASEPROPERTYEX('db1', 'MaxSizeInBytes');
+
+
+Failover to a Geo-Replication Secondary
+ALTER DATABASE db1 FAILOVER ----Change DB name
+
+Remove a Geo-Replication Secondary ------------------------------execute the command in primary server where the database is in read-write
+ALTER DATABASE db1
+REMOVE SECONDARY ON SERVER testsecondaryserver
+
+
+Force Failover to a Geo-Replication Secondary with data loss ------------------------------execute the command in secondary server where the database is in read-only
+Forces a secondary database db1 on server secondaryserver to become the new primary database when executed on server secondaryserver, in the event that the primary server becomes unavailable. This option can incur data loss.
+
+ALTER DATABASE db1 FORCE_FAILOVER_ALLOW_DATA_LOSS
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------
+
+To create new db as referring to anothere db on azure server 1st check edition & service objective 
+--
+SELECT D.name AS DB
+    , D.create_date
+    , SO.edition
+    , SO.service_objective
+    , SO.elastic_pool_name
+FROM sys.databases D
+INNER JOIN sys.database_service_objectives SO
+ON D.database_id = SO.database_id;
+
+SELECT Edition = DATABASEPROPERTYEX('db1', 'EDITION'),
+        ServiceObjective = DATABASEPROPERTYEX('db1', 'ServiceObjective'),
+        MaxSizeInBytes =  DATABASEPROPERTYEX('db1', 'MaxSizeInBytes');
+
+
+--Create New Db as per client requirement conifrm edition & service_objective
+CREATE DATABASE [YESROBOT-Dev] ----Dbname
+( EDITION = 'standard', SERVICE_OBJECTIVE = 'S0' ) ;
+
+
+-- Execute on the master database to start copying on same server
+CREATE DATABASE Database2 AS COPY OF Database1;
+
+-- Execute on the master database of the target server (server2) to start copying from Server1 to Server2
+CREATE DATABASE Database2 AS COPY OF server1.Database1;
+
+
+Select SERVERPROPERTY('Engineedition')
+
+--Service Tier detils
+select Top 1 sku as ServiceTier from sys.server_resource_stats order by end_time desc
+
+
+--Hardware generaion details
+select Top 1 hardware_generation as HardwareGenertion from sys.server_resource_stats
+
+
+
+Azure MI
+
+
+https://techcommunity.microsoft.com/t5/azure-sql-blog/how-to-monitor-sql-mi-failover-group-amp-replicas-availability/ba-p/2802769
+
+
+
+
+https://techcommunity.microsoft.com/t5/azure-sql-blog/how-to-determine-the-sql-mi-failover-group-configuration/ba-p/2744255
+
+https://techcommunity.microsoft.com/t5/azure-sql-blog/how-to-determine-the-sql-mi-failover-group-amp-ha-replicas/ba-p/2746995
+
+https://azureaggregator.wordpress.com/2021/10/02/how-to-monitor-sql-mi-failover-group-replicas-availability/
+
+

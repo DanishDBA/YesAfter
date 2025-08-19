@@ -1,0 +1,28 @@
+
+--change location of disk if backup is on disk 
+
+
+backup database BR_SDB to disk='F:\PreEOD\Backup_full_03052025\BR_SDB_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database BREKYC to disk='F:\PreEOD\Backup_full_03052025\BREKYC_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database [BRIMAGE] to disk='F:\PreEOD\Backup_full_03052025\BRIMAGE_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database BRMBSREG to disk='F:\PreEOD\Backup_full_03052025\BRMBSREG_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database BRNET to disk='F:\PreEOD\Backup_full_03052025\BRNET_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database Brnet_Datalake to disk='F:\PreEOD\Backup_full_03052025\Brnet_Datalake_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database Brnet_History to disk='F:\PreEOD\Backup_full_03052025\Brnet_History_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database BRNET_ODS to disk='F:\PreEOD\Backup_full_03052025\BRNET_ODS_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database BRNET_Stagging to disk='F:\PreEOD\Backup_full_03052025\BRNET_Stagging_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database BRSecure to disk='F:\PreEOD\Backup_full_03052025\BRSecure_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database BRTAC to disk='F:\PreEOD\Backup_full_03052025\BRTAC_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go
+backup database EBS_ODI_BR_LIVE to disk='F:\PreEOD\Backup_full_03052025\EBS_ODI_BR_LIVE_PreEod.bak' with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 18
+go

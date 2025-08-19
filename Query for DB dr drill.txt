@@ -1,0 +1,38 @@
+
+SET DEADLOCK_PRIORITY High;
+GO
+USE master;
+GO
+ALTER DATABASE LivePCM
+SET SINGLE_USER
+WITH ROLLBACK IMMEDIATE;
+GO
+
+ALTER DATABASE LivePCM
+SET MULTI_USER;
+GO
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+To check and fixd orphan user
+
+EXEC SP_CHANGE_USERS_LOGIN 'REPORT'--- to check orphan user on database
+
+sp_change_users_login AUTO_FIX ,'LoginName/UserName'----------to fix orphan user
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------
+
+Backup Log dbname to Disk='H:\LS_BACKUP\DATABASENAME.trn' with norecovery,stats=1 -----take taillog backup on primary witn norecovery
+
+Restore Log dbname from Disk='H:\LS_BACKUP\DATABASENAME.trn' WITH RECOVERY,stats=1---------------restore it on secondary with recovery
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+To Monitor logshipping through Query
+
+select * from msdb.dbo.log_shipping_monitor_secondary
+
+select * from msdb.dbo.log_shipping_monitor_primary
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,124 @@
+--------------------------TSQL Query to find out any specific word used in defination of SP below is one example of sp using EXECUTE AS login in SP
+
+
+SELECT 
+    o.name AS ObjectName,
+    o.type_desc AS ObjectType,
+    m.definition AS Definition
+FROM 
+    sys.sql_modules m
+JOIN 
+    sys.objects o ON m.object_id = o.object_id
+WHERE 
+    o.type = 'P' -- P stands for stored procedures
+    AND m.definition LIKE '%EXECUTE AS%'
+ORDER BY 
+    o.name;
+
+
+SELECT OBJECT_NAME(id)  
+FROM SYSCOMMENTS  
+WHERE [text] LIKE '%type here your text%'  
+AND OBJECTPROPERTY(id, 'IsProcedure') = 1  
+GROUP BY OBJECT_NAME(id)
+
+
+--------------------------Script which will list all the jobs in the system with their current owner-------------------------------
+
+SELECT s.name AS JobName, l.name AS JobOwner
+FROM msdb..sysjobs s
+LEFT JOIN master.sys.syslogins l ON s.owner_sid = l.sid
+WHERE l.name IS NOT NULL
+ORDER by l.name
+
+
+--assign all the jobs owned by one user to another user
+
+USE msdb ;
+GO
+EXEC dbo.sp_manage_jobs_by_login
+@action = N'REASSIGN',
+@current_owner_login_name = N'sa',
+@new_owner_login_name = N'QUICK\Pinal';
+GO
+
+
+----------------------------------------------Check the ownership of database "AdventureWorks2019"
+
+SELECT name as [DB Name],
+    suser_sname(owner_sid) as [Owner] 
+FROM sys.databases
+WHERE name='AdventureWorks2019'
+
+--Change the ownership of database "AdventureWorks2019" to sa
+
+ALTER AUTHORIZATION ON DATABASE::AdventureWorks2019 TO sa; 
+
+
+-----------------------------------------------Check the ownership of all tables & particular table
+
+SELECT name as [Table Name],
+   USER_NAME(principal_id) AS [Table_Owner],
+   type_desc
+FROM sys.objects
+--where USER_NAME(principal_id) is not null
+--WHERE type='U'--for all tables
+--WHERE name = 'Address' AND type='U'--for particular table
+
+--Change the ownership of table "Address"
+
+USE [AdventureWorks2019]
+GO
+ALTER AUTHORIZATION ON OBJECT::[Person].[Address] TO test;    
+GO
+
+
+---------------------------------------------Check the ownership of schema "Person"
+
+USE AdventureWorks2019
+GO
+SELECT schema_name, schema_owner
+FROM information_schema.schemata
+--WHERE schema_name = 'Person' 
+
+
+
+--Change the ownership of schema "Person"
+
+USE AdventureWorks2019
+GO
+Alter AUTHORIZATION ON SCHEMA::Person TO dbo;  
+GO
+
+
+--Testing
+
+USE inventory
+GO
+SELECT 'ALTER AUTHORIZATION ON SCHEMA::[' + schema_name + '] TO dbo;' AS Script, schema_name, schema_owner
+FROM information_schema.schemata
+--WHERE schema_name = 'Person' 
+
+----------------------------------------------Check the ownership of Endpoint "TSQL Default TCP"
+
+USE master
+GO
+select name as [EndPoint Name],
+      USER_NAME(principal_id) AS [EndPoint_Owner],
+      protocol_desc,
+      state_desc
+from sys.endpoints  
+GO
+
+
+--Change the ownership of Endpoint "TSQL Default TCP"
+
+USE master
+GO
+ALTER AUTHORIZATION ON ENDPOINT::[TSQL Default TCP] TO sa;    
+GO
+
+
+---------------------------------------------
+
+

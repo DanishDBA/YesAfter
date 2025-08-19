@@ -1,0 +1,9 @@
+SELECT qs.plan_handle
+FROM sys.procedures AS p WITH (NOLOCK)
+INNER JOIN sys.dm_exec_procedure_stats AS qs WITH (NOLOCK)
+ON p.[object_id] = qs.[object_id]
+WHERE qs.database_id = DB_ID()
+and p.name like '%SprocName%'
+ORDER BY qs.execution_count DESC OPTION (RECOMPILE);
+
+DBCC FREEPROCCACHE (0x05000F00C616D37C40E15E64010000000000000000000000);

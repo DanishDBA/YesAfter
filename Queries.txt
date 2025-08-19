@@ -1,0 +1,18 @@
+Select name,permission_Set_desc from sys.assemblies where is_user_defined=1
+
+--Finding of members of Active directory  
+exec master.dbo.xp_logininfo 'LogiGroupName' ,@option = 'Members'
+
+--finding active directory group that below user belong to
+exec master.dbo.xp_logininfo 'username'
+
+Select * from sys.server_principals
+
+-----Object login pm
+
+Select user_name(p.grantee_principal_id) as [User],
+OBJECT_NAME(p.major_id) as [Object Name],
+p.permission_name as [Permission]
+from sys.database_permissions as P Inner join  sys.database_principals as u
+On p.grantee_principal_id = u.principal_id
+where u.name = 'YESBANK\SAPD000251'

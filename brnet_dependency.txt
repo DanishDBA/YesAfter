@@ -1,0 +1,55 @@
+---Execte in main database--
+---Replace the BRNET with database name --
+---Replace login name with build login ------
+ 
+IF (SELECT is_broker_enabled
+  FROM sys.databases
+  WHERE database_id = DB_ID('BRNET_Preprod')) = 0
+	IF EXISTS (
+		SELECT * FROM sys.databases
+		WHERE is_broker_enabled = 1
+			AND service_broker_guid IN
+ 
+			(SELECT service_broker_guid FROM sys.databases
+				WHERE database_id = DB_ID('BRNET_Preprod')))
+ 
+		ALTER DATABASE BRNET_Preprod
+		SET NEW_BROKER
+	ELSE
+		ALTER DATABASE BRNET_Preprod
+		SET ENABLE_BROKER
+ 
+GO
+ 
+ALTER DATABASE [BRNET_Preprod] SET TRUSTWORTHY ON;
+GO
+ALTER AUTHORIZATION ON DATABASE:: [BRNET_Preprod] TO [BRNETPreProd];
+GO
+ 
+ 
+--------------------------------------------------------------------------
+--execute in BRNET_U2 Related each subdatabase
+---Replace the BRNET_U2 with subdatabase name --
+----Replace login name with build login  ------
+ 
+ALTER DATABASE [BRIMAGE_preprod] SET TRUSTWORTHY ON;---- need to execute in sub databases(image,ekyc,OD, history)
+GO
+
+ALTER DATABASE [BRODS_preprod] SET TRUSTWORTHY ON;---- need to execute in sub databases(image,ekyc,OD, history)
+GO
+
+ALTER DATABASE [BREKYC_preprod] SET TRUSTWORTHY ON;---- need to execute in sub databases(image,ekyc,OD, history)
+GO
+
+
+ ------------------------
+ 
+ALTER AUTHORIZATION ON DATABASE:: [BRSecure_Preprod] TO [BRNETPreProd];---- need to execute in sub databases(image,ekyc,OD, history)
+GO
+
+ALTER AUTHORIZATION ON DATABASE:: [BRODS_preprod] TO [BRNETPreProd];---- need to execute in sub databases(image,ekyc,OD, history)
+GO
+
+ALTER AUTHORIZATION ON DATABASE:: [BREKYC_preprod] TO [BRNETPreProd];---- need to execute in sub databases(image,ekyc,OD, history)
+GO
+ 

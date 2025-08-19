@@ -1,0 +1,37 @@
+use YBL_ACS_2024     ---DB NAMe
+go
+Select s.database_name,m.physical_device_name,s.backup_set_id,
+Cast(cast(s.backup_size/1000000 AS INT) AS VARCHAR(14)) + ' ' + 'MB' as BKSize,
+Cast(Datediff(second, s.backup_start_date,s.backup_finish_date) As Varchar(4)) + ' '
+ + 'Seconds' TimeTaken,s.backup_start_date,
+ Cast(s.first_lsn aS Varchar(50)) As first_lsn,
+ Cast(s.last_lsn aS Varchar(50)) As last_lsn,
+ case s.type when 'D' Then 'Full'
+ when 'I' Then 'Differential'
+ when 'L' Then 'Transaction Log'
+ End as BackupType,
+ s.server_name,
+ s.recovery_model
+from msdb..backupset s inner join msdb..backupmediafamily m 
+on s.media_Set_id = m.media_set_id
+where s.database_name = DB_NAME() and s.type = 'L' 
+and  s.backup_start_date between '2024-10-25 00:00:00.000' and '2024-10-26 12:27:41.000'---Remove the line for all the databases 
+order by backup_start_date ,backup_finish_date
+
+--Backup database SnowLicenseManager to disk = 'G:\Full_backup_11072024\SnowLicenseManager_11072024.bak'
+-- with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 23
+
+
+Backup database CredPro_Prod to disk = 'H:\Full_backup_27102024\CredPro_Prod_1.bak'
+,disk = 'H:\Full_backup_27102024\CredPro_Prod_2.bak'
+,disk = 'H:\Full_backup_27102024\CredPro_Prod_3.bak'
+,disk = 'H:\Full_backup_27102024\CredPro_Prod_4.bak'
+,disk = 'H:\Full_backup_27102024\CredPro_Prod_5.bak'
+,disk = 'H:\Full_backup_27102024\CredPro_Prod_6.bak'
+,disk = 'F:\Full_backup_27102024\CredPro_Prod_7.bak'
+,disk = 'G:\Full_backup_27102024\CredPro_Prod_8.bak'
+ with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 23
+
+ Backup database YBL_ACS_2020 to disk = 'S:\Backup_27102024\YBL_ACS_2020_1.bak'
+,disk = 'N:\Backup_27102024\YBL_ACS_2020_2.bak'
+ with compression,stats=1,blocksize = 65536, maxtransfersize = 4194304, buffercount = 23

@@ -1,0 +1,17 @@
+SQLPackage command used in linux
+
+usr/local/bin/sqlpackage /Action:Export \
+  /SourceConnectionString:"Server=ybazsipaas3c801sads06.5a062fd0e0c6.database.windows.net;Database=YBL_SD;User ID=sqladmin;Password=Password@12345678;" \
+  /TargetFile:"/mnt/sqlbackup/YBL_SD.bacpac"
+
+
+
+
+SQLPackage command used for windows 
+
+1st check sql package utility is there if not then copy paste sqlpackage utility &  extract in server
+
+sqlpackage /Action:Export /SourceConnectionString:"Server=yesrobot.database.windows.net;Database=YESBOTME-UAT;User ID=ybladmin;Password=YBL@dmin123$%^789;" /TargetFile:"F:\backup_07042025\Test.bacpac"
+
+
+--Check sqlpackage utility is present if not then download from MS SQLpackage utility 
